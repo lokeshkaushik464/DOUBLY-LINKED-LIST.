@@ -1,0 +1,1512 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Doubly Linked List — Visual Tool</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&family=Syne+Mono&display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+            --bg: #F7F4EE;
+            --white: #FFFFFF;
+            --ink: #111111;
+            --ink-soft: #444444;
+            --ink-mute: #999999;
+            --border: #111111;
+            --accent: #FF3D00;
+            --accent2: #AAFF00;
+            --accent3: #0055FF;
+            --node-shadow: 5px 5px 0 #111111;
+            --node-shadow-hover: 8px 8px 0 #111111;
+            --btn-shadow: 3px 3px 0 #111111;
+            --btn-shadow-hover: 5px 5px 0 #111111;
+            --sidebar-w: 280px;
+            --speed: 0.5s;
+        }
+
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html,
+        body {
+            height: 100%;
+            font-family: 'Syne', sans-serif;
+            background: var(--bg);
+            color: var(--ink);
+            overflow: hidden;
+        }
+
+        /* ── LAYOUT ── */
+        .app {
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+        }
+
+        /* ── NAVBAR ── */
+        .navbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 24px;
+            height: 60px;
+            background: var(--white);
+            border-bottom: 2.5px solid var(--border);
+            flex-shrink: 0;
+            z-index: 100;
+        }
+
+        .nav-title {
+            font-size: 22px;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .nav-title .dot {
+            width: 10px;
+            height: 10px;
+            background: var(--accent);
+            border-radius: 50%;
+            display: inline-block;
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes pulse {
+
+            0%,
+            100% {
+                transform: scale(1);
+                opacity: 1
+            }
+
+            50% {
+                transform: scale(1.4);
+                opacity: 0.7
+            }
+        }
+
+        .status-chips {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .chip {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 5px 12px;
+            border: 2px solid var(--border);
+            background: var(--white);
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 11px;
+            font-weight: 600;
+            border-radius: 4px;
+            box-shadow: 2px 2px 0 var(--border);
+        }
+
+        .chip-label {
+            color: var(--ink-mute);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .chip-value {
+            color: var(--ink);
+            font-weight: 600;
+        }
+
+        .chip.size .chip-value {
+            color: var(--accent3);
+        }
+
+        .chip.head .chip-value {
+            color: var(--accent);
+        }
+
+        .chip.tail .chip-value {
+            color: #9b00ff;
+        }
+
+        /* ── BODY ── */
+        .body {
+            display: flex;
+            flex: 1;
+            overflow: hidden;
+        }
+
+        /* ── SIDEBAR ── */
+        .sidebar {
+            width: var(--sidebar-w);
+            background: var(--white);
+            border-right: 2.5px solid var(--border);
+            overflow-y: auto;
+            flex-shrink: 0;
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+        }
+
+        .sidebar::-webkit-scrollbar {
+            width: 4px;
+        }
+
+        .sidebar::-webkit-scrollbar-thumb {
+            background: #ddd;
+            border-radius: 2px;
+        }
+
+        .section-header {
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 10px;
+            font-weight: 600;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            color: var(--ink-mute);
+            padding-bottom: 8px;
+            border-bottom: 1.5px solid #E8E8E8;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .section-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+        }
+
+        .dot-green {
+            background: var(--accent2);
+            border: 1.5px solid var(--border);
+        }
+
+        .dot-red {
+            background: var(--accent);
+            border: 1.5px solid var(--border);
+        }
+
+        .dot-blue {
+            background: var(--accent3);
+            border: 1.5px solid var(--border);
+        }
+
+        .dot-gray {
+            background: #bbb;
+            border: 1.5px solid var(--border);
+        }
+
+        .op-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .input-field {
+            width: 100%;
+            padding: 8px 12px;
+            border: 2px solid var(--border);
+            background: var(--bg);
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 12px;
+            color: var(--ink);
+            border-radius: 4px;
+            outline: none;
+            transition: box-shadow 0.15s;
+        }
+
+        .input-field:focus {
+            box-shadow: 3px 3px 0 var(--border);
+            background: var(--white);
+        }
+
+        .input-field::placeholder {
+            color: var(--ink-mute);
+        }
+
+        .btn {
+            width: 100%;
+            padding: 9px 12px;
+            border: 2px solid var(--border);
+            background: var(--white);
+            font-family: 'Syne', sans-serif;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            border-radius: 4px;
+            box-shadow: var(--btn-shadow);
+            transition: all 0.08s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            position: relative;
+            overflow: hidden;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .btn:hover {
+            box-shadow: var(--btn-shadow-hover);
+            background: var(--ink);
+            color: var(--white);
+            transform: translate(-1px, -1px);
+        }
+
+        .btn:active {
+            box-shadow: 1px 1px 0 var(--border);
+            transform: translate(2px, 2px);
+        }
+
+        .btn .tooltip {
+            position: absolute;
+            bottom: calc(100% + 8px);
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--ink);
+            color: var(--white);
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 10px;
+            padding: 4px 8px;
+            border-radius: 3px;
+            white-space: nowrap;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.15s;
+            z-index: 999;
+        }
+
+        .btn:hover .tooltip {
+            opacity: 1;
+        }
+
+        .btn-insert {
+            border-color: var(--border);
+        }
+
+        .btn-insert:hover {
+            background: #1a6e00;
+        }
+
+        .btn-delete:hover {
+            background: #b30000;
+        }
+
+        .btn-search:hover {
+            background: #003cb3;
+        }
+
+        .btn-util:hover {
+            background: #333;
+        }
+
+        .speed-control {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .speed-label {
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 10px;
+            color: var(--ink-mute);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .seg-control {
+            display: flex;
+            border: 2px solid var(--border);
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .seg-btn {
+            flex: 1;
+            padding: 6px 4px;
+            border: none;
+            border-right: 1.5px solid var(--border);
+            background: var(--white);
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 10px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.1s;
+            text-transform: uppercase;
+        }
+
+        .seg-btn:last-child {
+            border-right: none;
+        }
+
+        .seg-btn.active {
+            background: var(--ink);
+            color: var(--white);
+        }
+
+        .seg-btn:hover:not(.active) {
+            background: var(--bg);
+        }
+
+        /* ── MAIN ── */
+        .main {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        /* ── CANVAS ── */
+        .canvas-wrap {
+            flex: 1;
+            overflow-x: auto;
+            overflow-y: hidden;
+            padding: 30px 40px;
+            display: flex;
+            align-items: center;
+            position: relative;
+            background: var(--bg);
+            background-image: radial-gradient(#ddd 1px, transparent 1px);
+            background-size: 24px 24px;
+        }
+
+        .canvas-wrap::-webkit-scrollbar {
+            height: 6px;
+        }
+
+        .canvas-wrap::-webkit-scrollbar-thumb {
+            background: #ccc;
+            border-radius: 3px;
+        }
+
+        .empty-state {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            pointer-events: none;
+        }
+
+        .empty-icon {
+            width: 64px;
+            height: 64px;
+            border: 3px solid var(--border);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+            background: var(--white);
+            box-shadow: var(--node-shadow);
+            animation: float 3s ease-in-out infinite;
+        }
+
+        @keyframes float {
+
+            0%,
+            100% {
+                transform: translateY(0)
+            }
+
+            50% {
+                transform: translateY(-8px)
+            }
+        }
+
+        .empty-text {
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 13px;
+            color: var(--ink-mute);
+        }
+
+        .node-list {
+            display: flex;
+            align-items: center;
+            gap: 0;
+            min-height: 160px;
+            position: relative;
+        }
+
+        /* ── NODE ── */
+        .node-wrapper {
+            display: flex;
+            align-items: center;
+            animation: nodeIn 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+        }
+
+        @keyframes nodeIn {
+            from {
+                opacity: 0;
+                transform: translateY(-30px) scale(0.8);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        .node-wrapper.removing {
+            animation: nodeOut 0.3s ease forwards;
+        }
+
+        @keyframes nodeOut {
+            to {
+                opacity: 0;
+                transform: scale(0.6) translateY(20px);
+            }
+        }
+
+        .node-card {
+            position: relative;
+            background: var(--white);
+            border: 2.5px solid var(--border);
+            border-radius: 6px;
+            box-shadow: var(--node-shadow);
+            transition: box-shadow 0.15s, transform 0.15s;
+            cursor: default;
+            min-width: 110px;
+        }
+
+        .node-card:hover {
+            box-shadow: var(--node-shadow-hover);
+            transform: translate(-1.5px, -1.5px);
+        }
+
+        .node-card.highlighted {
+            border-color: #FFAA00;
+            box-shadow: 5px 5px 0 #FFAA00;
+            animation: highlightPulse 0.5s ease infinite alternate;
+        }
+
+        @keyframes highlightPulse {
+            from {
+                box-shadow: 5px 5px 0 #FFAA00
+            }
+
+            to {
+                box-shadow: 7px 7px 0 #FF6600
+            }
+        }
+
+        .node-card.found {
+            border-color: var(--accent2);
+            box-shadow: 5px 5px 0 #66cc00;
+            background: #f0ffe0;
+        }
+
+        .node-card.cursor {
+            border-color: var(--accent3);
+            box-shadow: 5px 5px 0 var(--accent3);
+            background: #e8f0ff;
+        }
+
+        .node-card.head-node {
+            border-top: 5px solid var(--accent);
+        }
+
+        .node-card.tail-node {
+            border-top: 5px solid #9b00ff;
+        }
+
+        .node-tag {
+            position: absolute;
+            top: -20px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 9px;
+            font-weight: 600;
+            padding: 2px 7px;
+            border: 1.5px solid var(--border);
+            border-radius: 3px;
+            white-space: nowrap;
+        }
+
+        .node-tag.head-tag {
+            background: var(--accent);
+            color: white;
+        }
+
+        .node-tag.tail-tag {
+            background: #9b00ff;
+            color: white;
+        }
+
+        .node-inner {
+            display: flex;
+            align-items: stretch;
+            height: 70px;
+        }
+
+        .node-ptr {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0 10px;
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 9px;
+            color: var(--ink-mute);
+            font-weight: 500;
+            border-right: 1.5px solid #e0e0e0;
+            background: #FAFAFA;
+            min-width: 36px;
+            text-align: center;
+            writing-mode: vertical-rl;
+            text-orientation: mixed;
+            border-radius: 4px 0 0 4px;
+        }
+
+        .node-ptr.next-ptr {
+            border-left: 1.5px solid #e0e0e0;
+            border-right: none;
+            border-radius: 0 4px 4px 0;
+        }
+
+        .node-value {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Syne', sans-serif;
+            font-size: 22px;
+            font-weight: 800;
+            letter-spacing: -1px;
+            padding: 0 8px;
+        }
+
+        .node-index {
+            position: absolute;
+            bottom: -20px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 9px;
+            color: var(--ink-mute);
+            background: var(--bg);
+            border: 1.5px solid #ddd;
+            border-radius: 3px;
+            padding: 1px 5px;
+            white-space: nowrap;
+        }
+
+        /* ── ARROWS ── */
+        .arrow-group {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            padding: 0 4px;
+            position: relative;
+        }
+
+        .arrow {
+            display: flex;
+            align-items: center;
+            gap: 2px;
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        .arrow-next {
+            color: var(--accent3);
+        }
+
+        .arrow-prev {
+            color: var(--accent);
+        }
+
+        .arrow-line {
+            width: 28px;
+            height: 2px;
+        }
+
+        .arrow-next .arrow-line {
+            background: var(--accent3);
+        }
+
+        .arrow-prev .arrow-line {
+            background: var(--accent);
+        }
+
+        /* ── LOG ── */
+        .log-panel {
+            background: var(--white);
+            border-top: 2.5px solid var(--border);
+            height: 160px;
+            flex-shrink: 0;
+            display: flex;
+            flex-direction: column;
+            transition: height 0.25s ease;
+        }
+
+        .log-panel.collapsed {
+            height: 36px;
+        }
+
+        .log-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 16px;
+            height: 36px;
+            border-bottom: 1.5px solid #eee;
+            flex-shrink: 0;
+        }
+
+        .log-title {
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 11px;
+            font-weight: 600;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .log-live {
+            width: 8px;
+            height: 8px;
+            background: var(--accent2);
+            border-radius: 50%;
+            border: 1.5px solid var(--border);
+            animation: pulse 1.2s infinite;
+        }
+
+        .log-actions {
+            display: flex;
+            gap: 6px;
+        }
+
+        .log-btn {
+            padding: 3px 10px;
+            border: 1.5px solid var(--border);
+            background: var(--white);
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 10px;
+            font-weight: 600;
+            cursor: pointer;
+            border-radius: 3px;
+            transition: all 0.1s;
+        }
+
+        .log-btn:hover {
+            background: var(--ink);
+            color: var(--white);
+        }
+
+        .log-body {
+            flex: 1;
+            overflow-y: auto;
+            padding: 8px 16px;
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 11px;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .log-body::-webkit-scrollbar {
+            width: 3px;
+        }
+
+        .log-body::-webkit-scrollbar-thumb {
+            background: #ddd;
+        }
+
+        .log-entry {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 4px 8px;
+            border-radius: 3px;
+            animation: logIn 0.2s ease;
+            border-left: 3px solid transparent;
+        }
+
+        @keyframes logIn {
+            from {
+                opacity: 0;
+                transform: translateX(-8px)
+            }
+
+            to {
+                opacity: 1;
+                transform: none
+            }
+        }
+
+        .log-entry:nth-child(even) {
+            background: #FAFAFA;
+        }
+
+        .log-ts {
+            color: var(--ink-mute);
+            font-size: 10px;
+            flex-shrink: 0;
+        }
+
+        .log-tag {
+            font-size: 9px;
+            font-weight: 600;
+            padding: 1px 6px;
+            border-radius: 2px;
+            flex-shrink: 0;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            border: 1px solid;
+        }
+
+        .tag-insert {
+            background: #e8ffe8;
+            color: #1a6e00;
+            border-color: #1a6e00;
+        }
+
+        .tag-delete {
+            background: #ffe8e8;
+            color: #b30000;
+            border-color: #b30000;
+        }
+
+        .tag-search {
+            background: #e8eeff;
+            color: #003cb3;
+            border-color: #003cb3;
+        }
+
+        .tag-traverse {
+            background: #fff8e8;
+            color: #7a4500;
+            border-color: #7a4500;
+        }
+
+        .tag-error {
+            background: #ffe8e8;
+            color: #b30000;
+            border-color: #b30000;
+            font-weight: 800;
+        }
+
+        .tag-info {
+            background: #f0f0f0;
+            color: #555;
+            border-color: #bbb;
+        }
+
+        .log-msg {
+            flex: 1;
+            color: var(--ink);
+        }
+
+        .log-complexity {
+            font-size: 9px;
+            color: var(--ink-mute);
+            flex-shrink: 0;
+        }
+
+        /* ── TOAST ── */
+        .toast {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            background: var(--ink);
+            color: var(--white);
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 12px;
+            font-weight: 600;
+            padding: 12px 20px;
+            border-radius: 4px;
+            box-shadow: 4px 4px 0 var(--accent);
+            z-index: 9999;
+            animation: toastIn 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .toast.hiding {
+            animation: toastOut 0.3s ease forwards;
+        }
+
+        @keyframes toastIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px) scale(0.9)
+            }
+        }
+
+        @keyframes toastOut {
+            to {
+                opacity: 0;
+                transform: translateY(20px) scale(0.9)
+            }
+        }
+
+        /* ── UNDO BTN STATE ── */
+        .btn:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+            box-shadow: none;
+        }
+
+        .btn:disabled:hover {
+            background: var(--white);
+            color: var(--ink);
+            transform: none;
+            box-shadow: none;
+        }
+
+        /* ── OPERATION COUNT BADGE ── */
+        .op-badge {
+            position: fixed;
+            top: 70px;
+            right: 16px;
+            background: var(--accent);
+            color: white;
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 11px;
+            font-weight: 600;
+            padding: 4px 10px;
+            border: 2px solid var(--border);
+            border-radius: 4px;
+            box-shadow: 3px 3px 0 var(--border);
+            z-index: 50;
+            display: none;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="app">
+
+        <!-- NAVBAR -->
+        <nav class="navbar">
+            <div class="nav-title">
+                <span class="dot"></span>
+                Doubly Linked List
+            </div>
+            <div class="status-chips">
+                <div class="chip size"><span class="chip-label">Size</span><span class="chip-value"
+                        id="chip-size">0</span></div>
+                <div class="chip head"><span class="chip-label">Head</span><span class="chip-value"
+                        id="chip-head">NULL</span></div>
+                <div class="chip tail"><span class="chip-label">Tail</span><span class="chip-value"
+                        id="chip-tail">NULL</span></div>
+                <div class="chip"><span class="chip-label">Last Op</span><span class="chip-value" id="chip-op"
+                        style="color:var(--accent3)">—</span></div>
+            </div>
+        </nav>
+
+        <div class="body">
+
+            <!-- SIDEBAR -->
+            <aside class="sidebar">
+
+                <!-- INSERT -->
+                <div>
+                    <div class="section-header"><span class="section-dot dot-green"></span>Insert</div>
+                    <div class="op-group">
+                        <input class="input-field" id="ins-val" type="text" placeholder="value (e.g. 42)" />
+                        <button class="btn btn-insert" onclick="insertHead()" title="">
+                            ← Insert at Head
+                            <span class="tooltip">Add to front · O(1)</span>
+                        </button>
+                        <button class="btn btn-insert" onclick="insertTail()">
+                            Insert at Tail →
+                            <span class="tooltip">Add to end · O(1)</span>
+                        </button>
+                        <input class="input-field" id="ins-pos" type="number" placeholder="position (0-based)" />
+                        <button class="btn btn-insert" onclick="insertAt()">
+                            Insert at Position
+                            <span class="tooltip">Add at index · O(n)</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- DELETE -->
+                <div>
+                    <div class="section-header"><span class="section-dot dot-red"></span>Delete</div>
+                    <div class="op-group">
+                        <button class="btn btn-delete" onclick="deleteHead()">
+                            Delete Head ←
+                            <span class="tooltip">Remove front · O(1)</span>
+                        </button>
+                        <button class="btn btn-delete" onclick="deleteTail()">
+                            → Delete Tail
+                            <span class="tooltip">Remove end · O(1)</span>
+                        </button>
+                        <input class="input-field" id="del-val" type="text" placeholder="value to delete" />
+                        <button class="btn btn-delete" onclick="deleteByValue()">
+                            Delete by Value
+                            <span class="tooltip">Remove first match · O(n)</span>
+                        </button>
+                        <input class="input-field" id="del-pos" type="number" placeholder="position to delete" />
+                        <button class="btn btn-delete" onclick="deleteAtPos()">
+                            Delete at Position
+                            <span class="tooltip">Remove at index · O(n)</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- SEARCH & TRAVERSE -->
+                <div>
+                    <div class="section-header"><span class="section-dot dot-blue"></span>Search & Traverse</div>
+                    <div class="op-group">
+                        <input class="input-field" id="search-val" type="text" placeholder="value to search" />
+                        <button class="btn btn-search" onclick="searchValue()">
+                            🔍 Search Value
+                            <span class="tooltip">Animated search · O(n)</span>
+                        </button>
+                        <button class="btn btn-search" onclick="traverseForward()">
+                            Traverse → Forward
+                            <span class="tooltip">Visit all nodes left→right · O(n)</span>
+                        </button>
+                        <button class="btn btn-search" onclick="traverseBackward()">
+                            ← Backward Traverse
+                            <span class="tooltip">Visit all nodes right→left · O(n)</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- UTILITIES -->
+                <div>
+                    <div class="section-header"><span class="section-dot dot-gray"></span>Utilities</div>
+                    <div class="op-group">
+                        <button class="btn btn-util" onclick="reverseList()">⇄ Reverse List<span class="tooltip">Flip
+                                all pointers · O(n)</span></button>
+                        <button class="btn btn-util" onclick="sortList()">↕ Sort (Bubble)<span class="tooltip">Visual
+                                bubble sort · O(n²)</span></button>
+                        <button class="btn btn-util" onclick="loadDemo()">⚡ Load Demo Data<span class="tooltip">Insert
+                                10→20→30→40→50</span></button>
+                        <button class="btn btn-util" onclick="exportList()">⬆ Export as JSON<span class="tooltip">Copy
+                                values to clipboard</span></button>
+                        <button class="btn btn-util" id="undo-btn" onclick="undo()" disabled>↩ Undo Last Op<span
+                                class="tooltip">Restore previous state</span></button>
+                        <button class="btn btn-util" onclick="clearAll()" style="border-color:#cc0000;color:#cc0000;">✕
+                            Clear All<span class="tooltip">Remove all nodes</span></button>
+                    </div>
+                </div>
+
+                <!-- SPEED -->
+                <div>
+                    <div class="section-header"><span class="section-dot dot-gray"></span>Animation Speed</div>
+                    <div class="speed-control">
+                        <div class="seg-control" id="speed-ctrl">
+                            <button class="seg-btn" onclick="setSpeed(800,this)">Slow</button>
+                            <button class="seg-btn active" onclick="setSpeed(400,this)">Normal</button>
+                            <button class="seg-btn" onclick="setSpeed(150,this)">Fast</button>
+                            <button class="seg-btn" onclick="setSpeed(0,this)">Off</button>
+                        </div>
+                    </div>
+                </div>
+
+            </aside>
+
+            <!-- MAIN -->
+            <main class="main">
+
+                <!-- CANVAS -->
+                <div class="canvas-wrap" id="canvas">
+                    <div class="empty-state" id="empty-state">
+                        <div class="empty-icon">∅</div>
+                        <div class="empty-text">list is empty — insert a node to begin</div>
+                    </div>
+                    <div class="node-list" id="node-list"></div>
+                </div>
+
+                <!-- LOG -->
+                <div class="log-panel" id="log-panel">
+                    <div class="log-header">
+                        <div class="log-title">
+                            <span class="log-live"></span>
+                            Execution Log
+                        </div>
+                        <div class="log-actions">
+                            <button class="log-btn" onclick="toggleLog()">Toggle ↕</button>
+                            <button class="log-btn" onclick="clearLog()">Clear</button>
+                        </div>
+                    </div>
+                    <div class="log-body" id="log-body"></div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <script>
+        // ── DATA STRUCTURE ──
+        class DLLNode {
+            constructor(val) { this.val = val; this.prev = null; this.next = null; }
+        }
+        class DoublyLinkedList {
+            constructor() { this.head = null; this.tail = null; this.size = 0; }
+            toArray() {
+                const arr = []; let cur = this.head;
+                while (cur) { arr.push(cur.val); cur = cur.next; }
+                return arr;
+            }
+        }
+
+        let dll = new DoublyLinkedList();
+        let animSpeed = 400;
+        let history = [];
+        let logCollapsed = false;
+        let animating = false;
+
+        // ── HISTORY ──
+        function saveState() {
+            history.push(dll.toArray());
+            if (history.length > 10) history.shift();
+            document.getElementById('undo-btn').disabled = false;
+        }
+
+        // ── RENDER ──
+        function render() {
+            const nl = document.getElementById('node-list');
+            const es = document.getElementById('empty-state');
+            nl.innerHTML = '';
+            es.style.display = dll.size === 0 ? 'flex' : 'none';
+
+            let cur = dll.head; let i = 0;
+            while (cur) {
+                const isHead = cur === dll.head;
+                const isTail = cur === dll.tail;
+                const wrapper = document.createElement('div');
+                wrapper.className = 'node-wrapper';
+                wrapper.dataset.val = cur.val;
+
+                const card = document.createElement('div');
+                card.className = 'node-card' + (isHead ? ' head-node' : '') + (isTail ? ' tail-node' : '');
+                card.id = 'node-' + i;
+
+                if (isHead && isTail) {
+                    card.innerHTML = `<span class="node-tag head-tag">HEAD · TAIL</span>`;
+                } else if (isHead) {
+                    card.innerHTML = `<span class="node-tag head-tag">HEAD</span>`;
+                } else if (isTail) {
+                    card.innerHTML = `<span class="node-tag tail-tag">TAIL</span>`;
+                }
+
+                card.innerHTML += `
+      <div class="node-inner">
+        <div class="node-ptr">PREV</div>
+        <div class="node-value">${cur.val}</div>
+        <div class="node-ptr next-ptr">NEXT</div>
+      </div>
+      <span class="node-index">[${i}]</span>
+    `;
+                wrapper.appendChild(card);
+
+                if (cur.next) {
+                    const arr = document.createElement('div');
+                    arr.className = 'arrow-group';
+                    arr.innerHTML = `
+        <div class="arrow arrow-next"><div class="arrow-line"></div>→</div>
+        <div class="arrow arrow-prev">←<div class="arrow-line"></div></div>
+      `;
+                    wrapper.appendChild(arr);
+                }
+                nl.appendChild(wrapper);
+                cur = cur.next; i++;
+            }
+            updateChips();
+        }
+
+        function updateChips() {
+            document.getElementById('chip-size').textContent = dll.size;
+            document.getElementById('chip-head').textContent = dll.head ? dll.head.val : 'NULL';
+            document.getElementById('chip-tail').textContent = dll.tail ? dll.tail.val : 'NULL';
+        }
+
+        // ── HIGHLIGHT NODE ──
+        async function highlightNode(index, cls = 'highlighted') {
+            const cards = document.querySelectorAll('.node-card');
+            if (cards[index]) {
+                cards[index].classList.add(cls);
+                if (animSpeed > 0) await sleep(animSpeed);
+            }
+        }
+        async function clearHighlights() {
+            document.querySelectorAll('.node-card').forEach(c => {
+                c.classList.remove('highlighted', 'found', 'cursor');
+            });
+        }
+
+        function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
+
+        // ── LOG ──
+        function log(tag, msg, complexity = '') {
+            const body = document.getElementById('log-body');
+            const now = new Date(); const ts = now.toTimeString().slice(0, 8);
+            const entry = document.createElement('div');
+            entry.className = 'log-entry';
+            entry.innerHTML = `
+    <span class="log-ts">${ts}</span>
+    <span class="log-tag tag-${tag}">${tag}</span>
+    <span class="log-msg">${msg}</span>
+    ${complexity ? `<span class="log-complexity">${complexity}</span>` : ''}
+  `;
+            body.appendChild(entry);
+            body.scrollTop = body.scrollHeight;
+            if (body.children.length > 50) body.removeChild(body.firstChild);
+            document.getElementById('chip-op').textContent = tag.toUpperCase();
+        }
+
+        function toggleLog() {
+            logCollapsed = !logCollapsed;
+            document.getElementById('log-panel').classList.toggle('collapsed', logCollapsed);
+        }
+        function clearLog() { document.getElementById('log-body').innerHTML = ''; }
+
+        // ── TOAST ──
+        function showToast(msg, icon = '✓') {
+            const existing = document.querySelector('.toast');
+            if (existing) existing.remove();
+            const t = document.createElement('div');
+            t.className = 'toast';
+            t.innerHTML = `<span>${icon}</span><span>${msg}</span>`;
+            document.body.appendChild(t);
+            setTimeout(() => { t.classList.add('hiding'); setTimeout(() => t.remove(), 300); }, 2200);
+        }
+
+        // ── SPEED ──
+        function setSpeed(ms, btn) {
+            animSpeed = ms;
+            document.querySelectorAll('.seg-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+        }
+
+        // ── VALIDATE INPUT ──
+        function getVal(id) {
+            const v = document.getElementById(id).value.trim();
+            if (!v) { showToast('Please enter a value', '⚠'); return null; }
+            return isNaN(v) ? v : Number(v);
+        }
+
+        // ── INSERT AT HEAD ──
+        function insertHead() {
+            const val = getVal('ins-val'); if (val === null) return;
+            saveState();
+            const node = new DLLNode(val);
+            if (!dll.head) { dll.head = dll.tail = node; }
+            else { node.next = dll.head; dll.head.prev = node; dll.head = node; }
+            dll.size++;
+            render();
+            document.getElementById('ins-val').value = '';
+            log('insert', `Inserted <b>${val}</b> at HEAD`, 'O(1)');
+            showToast(`${val} inserted at head`, '←');
+            // scroll canvas left
+            document.getElementById('canvas').scrollLeft = 0;
+        }
+
+        // ── INSERT AT TAIL ──
+        function insertTail() {
+            const val = getVal('ins-val'); if (val === null) return;
+            saveState();
+            const node = new DLLNode(val);
+            if (!dll.tail) { dll.head = dll.tail = node; }
+            else { node.prev = dll.tail; dll.tail.next = node; dll.tail = node; }
+            dll.size++;
+            render();
+            document.getElementById('ins-val').value = '';
+            log('insert', `Inserted <b>${val}</b> at TAIL`, 'O(1)');
+            showToast(`${val} inserted at tail`, '→');
+            setTimeout(() => { const c = document.getElementById('canvas'); c.scrollLeft = c.scrollWidth; }, 100);
+        }
+
+        // ── INSERT AT POSITION ──
+        function insertAt() {
+            const val = getVal('ins-val'); if (val === null) return;
+            const posStr = document.getElementById('ins-pos').value.trim();
+            if (posStr === '') { showToast('Enter a position', '⚠'); return; }
+            const pos = parseInt(posStr);
+            if (isNaN(pos) || pos < 0 || pos > dll.size) { showToast(`Invalid position (0–${dll.size})`, '✕'); return; }
+            if (pos === 0) { insertHead(); return; }
+            if (pos === dll.size) { insertTail(); return; }
+            saveState();
+            const node = new DLLNode(val);
+            let cur = dll.head; let i = 0;
+            while (i < pos - 1) { cur = cur.next; i++; }
+            node.next = cur.next; node.prev = cur;
+            if (cur.next) cur.next.prev = node;
+            cur.next = node;
+            dll.size++;
+            render();
+            document.getElementById('ins-val').value = ''; document.getElementById('ins-pos').value = '';
+            log('insert', `Inserted <b>${val}</b> at position ${pos}`, 'O(n)');
+            showToast(`${val} inserted at [${pos}]`, '✦');
+        }
+
+        // ── DELETE HEAD ──
+        function deleteHead() {
+            if (!dll.head) { showToast('List is empty', '✕'); return; }
+            saveState();
+            const val = dll.head.val;
+            if (dll.head === dll.tail) { dll.head = dll.tail = null; }
+            else { dll.head = dll.head.next; dll.head.prev = null; }
+            dll.size--;
+            render();
+            log('delete', `Deleted HEAD node <b>${val}</b>`, 'O(1)');
+            showToast(`${val} removed from head`, '←');
+        }
+
+        // ── DELETE TAIL ──
+        function deleteTail() {
+            if (!dll.tail) { showToast('List is empty', '✕'); return; }
+            saveState();
+            const val = dll.tail.val;
+            if (dll.head === dll.tail) { dll.head = dll.tail = null; }
+            else { dll.tail = dll.tail.prev; dll.tail.next = null; }
+            dll.size--;
+            render();
+            log('delete', `Deleted TAIL node <b>${val}</b>`, 'O(1)');
+            showToast(`${val} removed from tail`, '→');
+        }
+
+        // ── DELETE BY VALUE ──
+        async function deleteByValue() {
+            const val = getVal('del-val'); if (val === null) return;
+            if (animating) return; animating = true;
+            let cur = dll.head; let i = 0; let found = false;
+            while (cur) {
+                await highlightNode(i, 'highlighted');
+                if (animSpeed > 0) await sleep(animSpeed / 2);
+                if (cur.val == val) {
+                    found = true;
+                    await highlightNode(i, 'found');
+                    if (animSpeed > 0) await sleep(animSpeed);
+                    // remove
+                    saveState();
+                    if (cur === dll.head) { dll.head = cur.next; if (dll.head) dll.head.prev = null; }
+                    else if (cur === dll.tail) { dll.tail = cur.prev; if (dll.tail) dll.tail.next = null; }
+                    else { cur.prev.next = cur.next; cur.next.prev = cur.prev; }
+                    if (!dll.head) dll.tail = null;
+                    dll.size--;
+                    break;
+                }
+                await clearHighlights();
+                cur = cur.next; i++;
+            }
+            animating = false;
+            render();
+            document.getElementById('del-val').value = '';
+            if (found) { log('delete', `Deleted node with value <b>${val}</b>`, 'O(n)'); showToast(`${val} deleted`, '✕'); }
+            else { log('error', `Value <b>${val}</b> not found in list`, 'O(n)'); showToast(`${val} not found`, '✕'); }
+        }
+
+        // ── DELETE AT POSITION ──
+        function deleteAtPos() {
+            const posStr = document.getElementById('del-pos').value.trim();
+            if (posStr === '') { showToast('Enter a position', '⚠'); return; }
+            const pos = parseInt(posStr);
+            if (isNaN(pos) || pos < 0 || pos >= dll.size) { showToast(`Invalid position (0–${dll.size - 1})`, '✕'); return; }
+            if (pos === 0) { deleteHead(); document.getElementById('del-pos').value = ''; return; }
+            if (pos === dll.size - 1) { deleteTail(); document.getElementById('del-pos').value = ''; return; }
+            saveState();
+            let cur = dll.head; let i = 0;
+            while (i < pos) { cur = cur.next; i++; }
+            cur.prev.next = cur.next; cur.next.prev = cur.prev;
+            dll.size--;
+            render();
+            document.getElementById('del-pos').value = '';
+            log('delete', `Deleted node at position <b>${pos}</b> (value: ${cur.val})`, 'O(n)');
+            showToast(`[${pos}] deleted`, '✕');
+        }
+
+        // ── SEARCH ──
+        async function searchValue() {
+            const val = getVal('search-val'); if (val === null) return;
+            if (animating) return; animating = true;
+            let cur = dll.head; let i = 0; let found = false;
+            log('search', `Searching for <b>${val}</b>…`, 'O(n)');
+            await clearHighlights();
+            while (cur) {
+                await highlightNode(i, 'cursor');
+                if (animSpeed > 0) await sleep(animSpeed);
+                if (cur.val == val) {
+                    found = true;
+                    const cards = document.querySelectorAll('.node-card');
+                    if (cards[i]) { cards[i].classList.remove('cursor'); cards[i].classList.add('found'); }
+                    log('search', `✓ Found <b>${val}</b> at index ${i}`, 'O(n)');
+                    showToast(`Found ${val} at [${i}]`, '✓');
+                    if (animSpeed > 0) await sleep(animSpeed * 2);
+                    break;
+                }
+                await clearHighlights();
+                cur = cur.next; i++;
+            }
+            if (!found) { log('error', `✗ Value <b>${val}</b> not found`, 'O(n)'); showToast(`${val} not found`, '✕'); }
+            await clearHighlights();
+            animating = false;
+        }
+
+        // ── TRAVERSE FORWARD ──
+        async function traverseForward() {
+            if (dll.size === 0) { showToast('List is empty', '⚠'); return; }
+            if (animating) return; animating = true;
+            let cur = dll.head; let i = 0; let vals = [];
+            log('traverse', '→ Traversing forward…', 'O(n)');
+            await clearHighlights();
+            while (cur) {
+                await highlightNode(i, 'cursor');
+                vals.push(cur.val);
+                if (animSpeed > 0) await sleep(animSpeed);
+                await clearHighlights();
+                cur = cur.next; i++;
+            }
+            animating = false;
+            log('traverse', `→ Sequence: ${vals.join(' → ')}`, 'O(n)');
+            showToast('Traversal complete', '→');
+        }
+
+        // ── TRAVERSE BACKWARD ──
+        async function traverseBackward() {
+            if (dll.size === 0) { showToast('List is empty', '⚠'); return; }
+            if (animating) return; animating = true;
+            let cur = dll.tail; let i = dll.size - 1; let vals = [];
+            log('traverse', '← Traversing backward…', 'O(n)');
+            await clearHighlights();
+            while (cur) {
+                await highlightNode(i, 'cursor');
+                vals.push(cur.val);
+                if (animSpeed > 0) await sleep(animSpeed);
+                await clearHighlights();
+                cur = cur.prev; i--;
+            }
+            animating = false;
+            log('traverse', `← Sequence: ${vals.join(' ← ')}`, 'O(n)');
+            showToast('Traversal complete', '←');
+        }
+
+        // ── REVERSE ──
+        function reverseList() {
+            if (dll.size < 2) { showToast('Need at least 2 nodes', '⚠'); return; }
+            saveState();
+            let cur = dll.head;
+            dll.tail = dll.head;
+            while (cur) { let t = cur.next; cur.next = cur.prev; cur.prev = t; cur = t; }
+            // find new head
+            let h = dll.tail;
+            while (h.prev) h = h.prev;
+            dll.head = h;
+            render();
+            log('info', '⇄ List reversed', 'O(n)');
+            showToast('List reversed', '⇄');
+        }
+
+        // ── SORT (Bubble) ──
+        async function sortList() {
+            if (dll.size < 2) { showToast('Need at least 2 nodes', '⚠'); return; }
+            if (animating) return; animating = true;
+            log('info', '↕ Bubble sorting…', 'O(n²)');
+            let swapped = true;
+            while (swapped) {
+                swapped = false;
+                let cur = dll.head; let i = 0;
+                while (cur && cur.next) {
+                    const cards = document.querySelectorAll('.node-card');
+                    if (cards[i]) cards[i].classList.add('highlighted');
+                    if (cards[i + 1]) cards[i + 1].classList.add('highlighted');
+                    if (animSpeed > 0) await sleep(animSpeed);
+                    if (cur.val > cur.next.val) {
+                        // swap values
+                        let t = cur.val; cur.val = cur.next.val; cur.next.val = t;
+                        swapped = true;
+                        render();
+                        if (animSpeed > 0) await sleep(animSpeed / 2);
+                    }
+                    await clearHighlights();
+                    cur = cur.next; i++;
+                }
+            }
+            animating = false;
+            render();
+            log('info', '↕ Sort complete', 'O(n²)');
+            showToast('Sorted!', '↕');
+        }
+
+        // ── LOAD DEMO ──
+        function loadDemo() {
+            saveState();
+            dll = new DoublyLinkedList();
+            [10, 20, 30, 40, 50].forEach(v => { const n = new DLLNode(v); if (!dll.tail) { dll.head = dll.tail = n; } else { n.prev = dll.tail; dll.tail.next = n; dll.tail = n; } dll.size++; });
+            render();
+            log('info', '⚡ Demo data loaded: 10 ↔ 20 ↔ 30 ↔ 40 ↔ 50', '—');
+            showToast('Demo data loaded', '⚡');
+        }
+
+        // ── EXPORT ──
+        function exportList() {
+            if (dll.size === 0) { showToast('List is empty', '⚠'); return; }
+            const arr = dll.toArray();
+            navigator.clipboard.writeText(JSON.stringify(arr)).then(() => {
+                showToast('Copied to clipboard', '⬆');
+                log('info', `Exported: ${JSON.stringify(arr)}`, '—');
+            });
+        }
+
+        // ── UNDO ──
+        function undo() {
+            if (history.length === 0) return;
+            const prev = history.pop();
+            dll = new DoublyLinkedList();
+            prev.forEach(v => { const n = new DLLNode(v); if (!dll.tail) { dll.head = dll.tail = n; } else { n.prev = dll.tail; dll.tail.next = n; dll.tail = n; } dll.size++; });
+            render();
+            if (history.length === 0) document.getElementById('undo-btn').disabled = true;
+            log('info', '↩ Undo applied — restored previous state', '—');
+            showToast('Undo successful', '↩');
+        }
+
+        // ── CLEAR ALL ──
+        function clearAll() {
+            if (dll.size === 0) return;
+            saveState();
+            // fade all nodes
+            document.querySelectorAll('.node-wrapper').forEach((w, i) => {
+                setTimeout(() => { w.style.opacity = '0'; w.style.transform = 'scale(0.7)'; w.style.transition = 'all 0.3s'; }, i * 60);
+            });
+            setTimeout(() => {
+                dll = new DoublyLinkedList();
+                render();
+                log('info', '✕ All nodes cleared', 'O(1)');
+                showToast('Cleared', '✕');
+            }, dll.size * 60 + 350);
+        }
+
+        // ── KEYBOARD ──
+        document.addEventListener('keydown', e => {
+            if (e.key === 'Enter') {
+                const t = document.activeElement;
+                if (t.id === 'ins-val' || t.id === 'ins-pos') { if (t.id === 'ins-pos') insertAt(); else insertTail(); }
+                else if (t.id === 'del-val') deleteByValue();
+                else if (t.id === 'del-pos') deleteAtPos();
+                else if (t.id === 'search-val') searchValue();
+            }
+        });
+
+        // ── INIT ──
+        log('info', 'Doubly Linked List tool initialized', '—');
+        log('info', 'Insert nodes to begin, or click ⚡ Load Demo Data', '—');
+        render();
+    </script>
+</body>
+
+</html>
